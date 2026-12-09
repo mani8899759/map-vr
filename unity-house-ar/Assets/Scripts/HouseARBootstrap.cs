@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 using Unity.XR.CoreUtils;
+using UnityEngine.InputSystem;
 
 /// <summary>Creates the AR session and plan model at runtime so the starter scene stays easy to edit.</summary>
 public sealed class HouseARBootstrap : MonoBehaviour
@@ -117,9 +118,25 @@ public sealed class HouseARBootstrap : MonoBehaviour
 
     void Update()
     {
-        if (!placed && Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) TryPlace(Input.GetTouch(0).position);
-        if (!placed && Input.GetMouseButtonDown(0)) TryPlace(Input.mousePosition);
+        if (!placed && TryGetPointerDown(out var screenPosition)) TryPlace(screenPosition);
         if (placed) UpdateRoomHint();
+    }
+
+    static bool TryGetPointerDown(out Vector2 position)
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        { position = Touchscreen.current.primaryTouch.position.ReadValue(); return true; }
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        { position = Mouse.current.position.ReadValue(); return true; }
+#else
+        if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
+        { position = Input.GetTouch(0).position; return true; }
+        if (Input.GetMouseButtonDown(0))
+        { position = Input.mousePosition; return true; }
+#endif
+        position = default;
+        return false;
     }
 
     void TryPlace(Vector2 screen)
