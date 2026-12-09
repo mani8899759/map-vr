@@ -94,14 +94,21 @@ static class CreateStarterScene
             System.IO.Directory.CreateDirectory("Assets/Resources");
             library = ScriptableObject.CreateInstance<XRReferenceImageLibrary>();
             AssetDatabase.CreateAsset(library, libraryPath);
-            library.Add();
-            library.SetName(0, "MAPAR Entrance Marker");
-            library.SetTexture(0, texture, true);
-            library.SetSpecifySize(0, true);
-            library.SetSize(0, new Vector2(0.25f, 0.30f));
-            EditorUtility.SetDirty(library);
-            AssetDatabase.SaveAssets();
         }
+
+        // Keep the ARCore image target synced to the printable QR marker so
+        // replacing the marker artwork also updates the runtime reference image.
+        int markerIndex = -1;
+        for (int i = 0; i < library.count; i++)
+            if (library[i].name == "MAPAR Entrance Marker") { markerIndex = i; break; }
+        if (markerIndex < 0) markerIndex = library.count;
+        if (markerIndex == library.count) library.Add();
+        library.SetName(markerIndex, "MAPAR Entrance Marker");
+        library.SetTexture(markerIndex, texture, true);
+        library.SetSpecifySize(markerIndex, true);
+        library.SetSize(markerIndex, new Vector2(0.25f, 0.30f));
+        EditorUtility.SetDirty(library);
+        AssetDatabase.SaveAssets();
     }
 }
 #endif

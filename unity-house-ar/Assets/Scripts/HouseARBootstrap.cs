@@ -14,7 +14,7 @@ public sealed class HouseARBootstrap : MonoBehaviour
     Transform modelRoot;
     bool placed;
     bool showRoof;
-    string status = "Show the MAPAR entrance marker for automatic placement, or scan the floor and tap to place manually.";
+    string status = "Open the MAPAR QR with your phone camera. When the app opens, aim its AR camera at this same marker.";
     string room = "Ready to place the home";
     readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
 
@@ -30,7 +30,25 @@ public sealed class HouseARBootstrap : MonoBehaviour
     // the middle of the doorway (x = 11.1 ft, z = 27 ft) lands on the AR anchor.
     const float EntranceToPlanOriginX = 2.75f * S;
 
-    void Awake() { BuildARSession(); BuildModel(); }
+    void Awake()
+    {
+        Application.deepLinkActivated += OnDeepLinkActivated;
+        BuildARSession();
+        BuildModel();
+        if (!string.IsNullOrEmpty(Application.absoluteURL)) OnDeepLinkActivated(Application.absoluteURL);
+    }
+
+    void OnDestroy()
+    {
+        Application.deepLinkActivated -= OnDeepLinkActivated;
+        if (trackedImages != null) trackedImages.trackablesChanged.RemoveListener(OnTrackedImagesChanged);
+    }
+
+    void OnDeepLinkActivated(string url)
+    {
+        if (url.StartsWith("mapar://open", System.StringComparison.OrdinalIgnoreCase))
+            status = "MAPAR opened. Keep the entrance QR in view until the house appears, then walk around it.";
+    }
 
     void BuildARSession()
     {
@@ -192,11 +210,6 @@ public sealed class HouseARBootstrap : MonoBehaviour
         Box("Bedroom skirting south",23f,.18f,35.25f,13f,.3f,.12f,Walnut,root);
     }
 
-    void OnDestroy()
-    {
-        if (trackedImages != null) trackedImages.trackablesChanged.RemoveListener(OnTrackedImagesChanged);
-    }
-
     void OnTrackedImagesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> changes)
     {
         foreach (var image in changes.added) TryAlignToEntranceMarker(image);
@@ -279,7 +292,7 @@ public sealed class HouseARBootstrap : MonoBehaviour
         GUI.color = Color.white;
         GUI.Label(new Rect(32,26,Screen.width-64,32),"MAPAR  ·  WALK THROUGH YOUR FUTURE HOME", HeaderStyle());
         GUI.Label(new Rect(32,60,Screen.width-64,44),placed?room:status,BodyStyle());
-        if (!placed) GUI.Label(new Rect(32,88,Screen.width-64,44),"For QR placement, put the printed MAPAR marker flat at the doorway with its arrow pointing inside. Or tap a scanned floor to place manually.",BodyStyle());
+        if (!placed) GUI.Label(new Rect(32,88,Screen.width-64,44),"Scan the printed QR with your phone camera to open MAPAR. Then keep this same marker in the AR camera view; the house will align automatically.",BodyStyle());
         else {
             if (GUI.Button(new Rect(32,100,160,42),showRoof?"Hide ceiling":"Show ceiling")) { showRoof=!showRoof; SetCeilings(showRoof); }
             if (GUI.Button(new Rect(202,100,155,42),"Reposition model")) { placed=false; modelRoot.gameObject.SetActive(false); status="Scan the ground again, then tap the entrance location."; }
