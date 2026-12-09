@@ -24,6 +24,7 @@ public sealed class HouseARBootstrap : MonoBehaviour
     static readonly Color Soft = new Color(.55f, .30f, .23f);
     static readonly Color Glass = new Color(.48f, .72f, .82f, .38f);
     static readonly Color Green = new Color(.22f, .42f, .24f);
+    static readonly Dictionary<int, Material> materialCache = new Dictionary<int, Material>();
     const float S = .3048f; // plan feet to Unity metres
     // The floor-plan coordinate origin is not the entrance. Shift the model so
     // the middle of the doorway (x = 11.1 ft, z = 27 ft) lands on the AR anchor.
@@ -68,16 +69,22 @@ public sealed class HouseARBootstrap : MonoBehaviour
         Box("Ground", 17, -.14f, 20.45f, 34, .12f, 40.9f, new Color(.33f,.39f,.31f), modelRoot);
         Box("Interior floor", 17.1f, .03f, 19.5f, 25.4f, .08f, 32.2f, Floor, modelRoot);
         Box("Utility floor", 31.9f, .04f, 10.5f, 4.2f, .08f, 10.8f, new Color(.60f,.62f,.62f), modelRoot);
+        Box("Hall stone finish",11.2f,.10f,10.3f,13.9f,.035f,13.7f,new Color(.82f,.79f,.72f),modelRoot);
+        Box("Bedroom timber finish",23.0f,.11f,30.4f,12.6f,.04f,9.8f,new Color(.48f,.34f,.23f),modelRoot);
+        Box("Washroom tile finish",25.4f,.11f,22.8f,8.1f,.04f,4.3f,new Color(.69f,.73f,.72f),modelRoot);
+        Box("Work space finish",23.6f,.10f,9.0f,11.7f,.035f,5.9f,new Color(.72f,.68f,.60f),modelRoot);
         // External shell. Openings are deliberately kept in the south entry, west hall, and bedroom side.
         WallRun("North outer left of French doors", 4.4f, 3.4f, 5.3f, 3.4f, .6f, 10f, Wall);
         WallRun("North outer between French doors and window", 15.4f, 3.4f, 16.9f, 3.4f, .6f, 10f, Wall);
-        WallRun("North outer right of work window", 21.2f, 3.4f, 30f, 3.4f, .6f, 10f, Wall);
+        WallRun("North outer left of work window", 21.2f, 3.4f, 22f, 3.4f, .6f, 10f, Wall);
+        WallRun("North outer right of work window", 27f, 3.4f, 30f, 3.4f, .6f, 10f, Wall);
         WallRun("West outer", 4.4f, 3.4f, 4.4f, 27f, .6f, 10f, Wall);
         WallRun("South entry left", 4.4f, 27f, 9.45f, 27f, .6f, 10f, Wall);
         WallRun("South entry right", 12.75f, 27f, 16f, 27f, .6f, 10f, Wall);
         WallRun("East outer upper", 29.8f, 3.4f, 29.8f, 11.5f, .6f, 10f, Wall);
         WallRun("East outer lower", 29.8f, 14.1f, 29.8f, 35.6f, .6f, 10f, Wall);
-        WallRun("South bedroom", 16f, 35.6f, 29.8f, 35.6f, .6f, 10f, Wall);
+        WallRun("South bedroom left of window", 16f, 35.6f, 20.5f, 35.6f, .6f, 10f, Wall);
+        WallRun("South bedroom right of window", 25.5f, 35.6f, 29.8f, 35.6f, .6f, 10f, Wall);
         // Internal partitions, with visible door gaps.
         WallRun("Bedroom west upper",16,20.4f,16,22.1f,.4f,10f,Wall);
         WallRun("Bedroom west lower",16,24.7f,16,35.6f,.4f,10f,Wall);
@@ -90,6 +97,12 @@ public sealed class HouseARBootstrap : MonoBehaviour
         WallRun("Work space divider",17.7f,3.4f,17.7f,6.7f,.4f,10f,Wall);
         WallRun("Work space divider lower",17.7f,12.8f,17.7f,13.5f,.4f,10f,Wall);
         WallRun("Stair boundary",17.7f,13.5f,29.8f,13.5f,.4f,10f,Wall);
+        DoorFrame("Main entrance frame",9.45f,12.75f,27f,Wall);
+        DoorFrame("Bedroom frame",16f,21.1f,22.1f,Wall);
+        DoorFrame("Washroom frame",26f,28.2f,25.3f,Wall);
+        WindowFrame("Hall garden window",6.0f,8.8f,3.4f,Wall,Glass);
+        WindowFrame("Workspace window",22.0f,27.0f,3.4f,Wall,Glass);
+        WindowFrame("Bedroom south window",20.5f,25.5f,35.6f,Wall,Glass);
 
         // French glass frontage and main threshold.
         Box("French door glass", 10.35f, 4.2f, 3.4f, 10.1f, 7f, .08f, Glass, modelRoot);
@@ -100,12 +113,17 @@ public sealed class HouseARBootstrap : MonoBehaviour
         Box("Hall rug",12f,.08f,9.4f,5f,.03f,6f,new Color(.64f,.56f,.45f),modelRoot);
         Box("Sofa one",11.5f,.65f,5.5f,3.8f,1.3f,1.9f,Soft,modelRoot);
         Box("Sofa two",15f,.65f,9.5f,1.9f,1.3f,4.2f,Soft,modelRoot);
+        Box("Sofa one back cushion",11.5f,1.42f,4.75f,3.45f,.52f,.42f,new Color(.68f,.48f,.38f),modelRoot);
+        Box("Sofa two back cushion",14.15f,1.42f,9.5f,.42f,.52f,3.8f,new Color(.68f,.48f,.38f),modelRoot);
         Box("Coffee table",11.6f,.55f,10.2f,1.8f,1.05f,2.8f,new Color(.40f,.29f,.20f),modelRoot);
         // Courtyard remains roofless, as the plan specifies.
         Box("Courtyard planter",5.4f,.5f,22.3f,1.2f,1f,9f,new Color(.55f,.53f,.46f),modelRoot);
         Plant("Courtyard palm",7.1f,22.5f,modelRoot);
         // Workspace furniture.
         Box("Work desk",23.4f,.8f,4.6f,5f,1.5f,2f,Walnut,modelRoot);
+        Box("Work desk top",23.4f,1.62f,4.6f,5.2f,.14f,2.2f,new Color(.55f,.39f,.28f),modelRoot);
+        Box("Bookcase",28.0f,3.2f,8.5f,1.2f,6.4f,3.8f,Walnut,modelRoot);
+        for(int shelf=0;shelf<4;shelf++) Box("Bookcase shelf",28.0f,1.2f+shelf*1.45f,6.55f,1.25f,.12f,.16f,Color.white,modelRoot);
         Box("Desk chair",23.4f,.5f,6.6f,1.6f,1f,1.6f,new Color(.18f,.20f,.21f),modelRoot);
         // Floating stair treads and handwash.
         for(int i=0;i<12;i++) Box("Floating stair tread",28.6f-i*.95f,.5f+i*.19f,15.3f,.95f,.18f,3.2f,Walnut,modelRoot);
@@ -113,16 +131,28 @@ public sealed class HouseARBootstrap : MonoBehaviour
         // Bedroom: king bed, headboard and two side tables.
         Box("King bed frame",26.3f,.45f,30.6f,6.6f,1.2f,5.6f,Walnut,modelRoot);
         Box("King mattress",26.4f,1.15f,30.6f,6.2f,.28f,5.4f,new Color(.83f,.80f,.74f),modelRoot);
+        Box("Bed cover",26.4f,1.34f,31.1f,6.05f,.15f,3.7f,new Color(.72f,.75f,.77f),modelRoot);
+        Box("Bed runner",26.4f,1.45f,32.1f,6.08f,.12f,1.1f,new Color(.44f,.31f,.25f),modelRoot);
+        Box("Bed pillow left",24.8f,1.48f,28.5f,2.3f,.32f,1.1f,Color.white,modelRoot);
+        Box("Bed pillow right",28.0f,1.48f,28.5f,2.3f,.32f,1.1f,Color.white,modelRoot);
         Box("Bedroom headboard",29.45f,2.0f,30.6f,.35f,4.4f,6f,Walnut,modelRoot);
         Box("Wardrobe",17.2f,4f,31f,1.9f,8f,6f,new Color(.73f,.72f,.68f),modelRoot);
+        Box("Wardrobe divider",18.18f,4f,31f,.08f,7.8f,6.05f,Walnut,modelRoot);
+        Box("Bedside table left",22.0f,.8f,27.9f,1.2f,1.6f,1.4f,Walnut,modelRoot);
+        Box("Bedside table right",29.9f,.8f,27.9f,1.2f,1.6f,1.4f,Walnut,modelRoot);
         // Bathroom fixtures and glass shower screen.
         Box("Shower glass",24.4f,3.6f,22.2f,.08f,6.5f,3.1f,Glass,modelRoot);
         Box("Basin vanity",26.2f,1.2f,20.9f,2f,2.9f,1.4f,new Color(.72f,.72f,.69f),modelRoot);
         Box("Toilet",28.9f,.65f,23.4f,1.5f,1.3f,1.4f,Color.white,modelRoot);
+        Box("Shower tray",23.2f,.14f,22.4f,3.8f,.18f,3.7f,Color.white,modelRoot);
         // Outdoor steps / planting and utility fixtures.
         for(int i=0;i<3;i++) Box("Floating entrance step",13.4f,-.15f+i*.12f,28.5f+i*.8f,4.4f,.22f,.75f,Walnut,modelRoot);
         Box("Utility washer",31.1f,1.4f,6.9f,2.2f,2.8f,2.2f,new Color(.78f,.80f,.81f),modelRoot);
         Plant("Garden palm",10f,1.5f,modelRoot);
+        Box("North garden bed",19f,.11f,1.7f,22f,.18f,2.2f,Green,modelRoot);
+        Box("South green belt",22f,.11f,39.4f,18f,.18f,2.0f,Green,modelRoot);
+        Box("Bike parking pad",5.2f,.10f,30.2f,3.0f,.08f,8.2f,new Color(.42f,.43f,.40f),modelRoot);
+        AddWallCaps(modelRoot);
         // Light-weight ceiling panels can be toggled as a cutaway.
         Box("Hall ceiling",12.2f,10f,10.5f,15.6f,.12f,14.2f,new Color(.94f,.92f,.88f),modelRoot).SetActive(false);
         Box("Bedroom ceiling",22.9f,10f,28f,13.8f,.12f,15.2f,new Color(.94f,.92f,.88f),modelRoot).SetActive(false);
@@ -133,6 +163,33 @@ public sealed class HouseARBootstrap : MonoBehaviour
     {
         if (!placed && TryGetPointerDown(out var screenPosition)) TryPlace(screenPosition);
         if (placed) UpdateRoomHint();
+    }
+
+    void DoorFrame(string name,float x1,float x2,float z,Color color)
+    {
+        Box(name+" left jamb",x1,.95f,z,.14f,1.9f,.16f,color,modelRoot);
+        Box(name+" right jamb",x2,.95f,z,.14f,1.9f,.16f,color,modelRoot);
+        Box(name+" header",(x1+x2)*.5f,2.0f,z,x2-x1,.18f,.18f,color,modelRoot);
+    }
+
+    void WindowFrame(string name,float x1,float x2,float z,Color frame,Color glass)
+    {
+        float width=x2-x1, centerX=(x1+x2)*.5f;
+        Box(name+" glass",centerX,5.1f,z,width,.95f,.07f,glass,modelRoot);
+        Box(name+" lower sill",centerX,4.55f,z,width+.25f,.12f,.18f,frame,modelRoot);
+        Box(name+" upper lintel",centerX,5.68f,z,width+.25f,.12f,.18f,frame,modelRoot);
+        Box(name+" left jamb",x1,5.1f,z,.12f,1.05f,.18f,frame,modelRoot);
+        Box(name+" right jamb",x2,5.1f,z,.12f,1.05f,.18f,frame,modelRoot);
+    }
+
+    void AddWallCaps(Transform root)
+    {
+        Box("North wall cap",17.1f,10.05f,3.4f,25.8f,.12f,.8f,new Color(.82f,.79f,.72f),root);
+        Box("West wall cap",4.4f,10.05f,15.5f,.8f,.12f,24.4f,new Color(.82f,.79f,.72f),root);
+        Box("East wall cap",29.8f,10.05f,20.0f,.8f,.12f,31.2f,new Color(.82f,.79f,.72f),root);
+        Box("South wall cap",22.9f,10.05f,35.6f,13.8f,.12f,.8f,new Color(.82f,.79f,.72f),root);
+        Box("Hall skirting west",4.72f,.18f,12.0f,.12f,.3f,16f,Walnut,root);
+        Box("Bedroom skirting south",23f,.18f,35.25f,13f,.3f,.12f,Walnut,root);
     }
 
     void OnDestroy()
@@ -258,10 +315,24 @@ public sealed class HouseARBootstrap : MonoBehaviour
     {
         // The project uses Unity's built-in renderer. Load the included Standard material
         // so Android shader stripping cannot turn these runtime-created objects pink.
+        int key = color.GetHashCode();
+        if (materialCache.TryGetValue(key, out var cached)) return cached;
         var included = Resources.Load<Material>("HouseStandard");
         var shader = included != null ? included.shader : Shader.Find("Standard");
         var material = new Material(shader);
         material.color = color;
+        if (color.a < .999f && material.HasProperty("_Mode"))
+        {
+            material.SetFloat("_Mode", 3f);
+            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.EnableKeyword("_ALPHABLEND_ON");
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.renderQueue = 3000;
+        }
+        materialCache[key] = material;
         return material;
     }
 }

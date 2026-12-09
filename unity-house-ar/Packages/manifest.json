@@ -1,5 +1,13 @@
 {
+  "scopedRegistries": [
+    {
+      "name": "package.openupm.com",
+      "url": "https://package.openupm.com",
+      "scopes": ["com.ivanmurzak", "extensions.unity"]
+    }
+  ],
   "dependencies": {
+    "com.ivanmurzak.unity.mcp": "2.0.1",
     "com.unity.xr.arfoundation": "6.3.5",
     "com.unity.xr.arcore": "6.3.5",
     "com.unity.xr.arkit": "6.3.5",
