@@ -203,5 +203,14 @@ public sealed class HouseARBootstrap : MonoBehaviour
         Box(name+" trunk",x,.9f,z,.16f,1.8f,.16f,new Color(.38f,.26f,.15f),parent);
         for(int i=0;i<7;i++){float a=i*Mathf.PI*2/7; var leaf=GameObject.CreatePrimitive(PrimitiveType.Sphere); leaf.name=name+" leaf"; leaf.transform.SetParent(parent,false); leaf.transform.localPosition=new Vector3((x-13.85f+Mathf.Cos(a)*.65f)*S,2.1f*S,(27f-z-Mathf.Sin(a)*.65f)*S); leaf.transform.localScale=new Vector3(.3f*S,.08f*S,1.35f*S); leaf.transform.localRotation=Quaternion.Euler(0,-a*Mathf.Rad2Deg,Mathf.Sin(a)*30); leaf.GetComponent<Renderer>().material=Material(Green); }
     }
-    static Material Material(Color color){var m=new Material(Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard"));m.color=color;return m;}
+    static Material Material(Color color)
+    {
+        // The project uses Unity's built-in renderer. Load the included Standard material
+        // so Android shader stripping cannot turn these runtime-created objects pink.
+        var included = Resources.Load<Material>("HouseStandard");
+        var shader = included != null ? included.shader : Shader.Find("Standard");
+        var material = new Material(shader);
+        material.color = color;
+        return material;
+    }
 }

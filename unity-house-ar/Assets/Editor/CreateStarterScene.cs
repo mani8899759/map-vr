@@ -21,6 +21,7 @@ static class CreateStarterScene
     {
         if (EditorApplication.isCompiling || EditorApplication.isPlaying) return;
         ConfigurePlayerSettings();
+        EnsureRuntimeMaterial();
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null) return;
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -40,6 +41,22 @@ static class CreateStarterScene
         PlayerSettings.iOS.cameraUsageDescription = "Camera access scans the ground and places the planned home in augmented reality.";
         // The current Vulkan graphics API requires API 29 in ARCore's build validation.
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
+    }
+
+    static void EnsureRuntimeMaterial()
+    {
+        const string folder = "Assets/Resources";
+        const string path = folder + "/HouseStandard.mat";
+        System.IO.Directory.CreateDirectory(folder);
+        if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+        var shader = Shader.Find("Standard");
+        if (shader == null)
+        {
+            Debug.LogError("Unity's Standard shader is missing; runtime house materials cannot be created.");
+            return;
+        }
+        AssetDatabase.CreateAsset(new Material(shader), path);
+        AssetDatabase.SaveAssets();
     }
 }
 #endif
