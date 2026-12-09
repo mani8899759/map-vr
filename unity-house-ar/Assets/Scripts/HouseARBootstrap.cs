@@ -150,6 +150,7 @@ public sealed class HouseARBootstrap : MonoBehaviour
         var forward = Vector3.ProjectOnPlane(image.transform.up, Vector3.up).normalized;
         if (forward.sqrMagnitude < .01f) return;
         modelRoot.SetPositionAndRotation(image.transform.position, Quaternion.LookRotation(forward, Vector3.up));
+        modelRoot.gameObject.SetActive(true);
         if (!placed) status = "Entrance marker found. The house is aligned; walk around to explore.";
         placed = true;
     }
