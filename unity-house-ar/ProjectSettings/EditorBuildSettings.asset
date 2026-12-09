@@ -8,5 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/HouseAR.unity
     guid: dab09c1b9e1c0e744a062d51f8639c8a
-  m_configObjects: {}
+  m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: f83d6b949a2a19e49b7b083d6f4b03ac, type: 2}
+    UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: a4807f60b6e2eed44a8bc5dca997458f, type: 2}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 5bc8b19317b6b4041939466497d22480, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 5da6ea80c6a34444bb9e6b3016954278, type: 2}
   m_UseUCBPForAssetBundles: 0
