@@ -4,6 +4,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEditor.Build;
 using UnityEditor.Android;
+using UnityEditor.XR.ARSubsystems;
+using UnityEngine.XR.ARSubsystems;
 
 [InitializeOnLoad]
 static class CreateStarterScene
@@ -19,9 +21,15 @@ static class CreateStarterScene
     }
     static void EnsureScene()
     {
-        if (EditorApplication.isCompiling || EditorApplication.isPlaying) return;
+        if (EditorApplication.isCompiling)
+        {
+            EditorApplication.delayCall += EnsureScene;
+            return;
+        }
+        if (EditorApplication.isPlaying) return;
         ConfigurePlayerSettings();
         EnsureRuntimeMaterial();
+        EnsureEntranceImageLibrary();
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null) return;
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -57,6 +65,43 @@ static class CreateStarterScene
         }
         AssetDatabase.CreateAsset(new Material(shader), path);
         AssetDatabase.SaveAssets();
+    }
+
+    static void EnsureEntranceImageLibrary()
+    {
+        const string imagePath = "Assets/Art/MAPAR-Entrance-Marker.png";
+        const string libraryPath = "Assets/Resources/HouseEntranceImageLibrary.asset";
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(imagePath);
+        if (texture == null)
+        {
+            Debug.LogWarning($"Entrance marker image not found at {imagePath}; QR alignment will be unavailable until the marker is imported.");
+            return;
+        }
+
+        var importer = AssetImporter.GetAtPath(imagePath) as TextureImporter;
+        if (importer != null && (!importer.isReadable || importer.textureCompression != TextureImporterCompression.Uncompressed || importer.maxTextureSize < 1024))
+        {
+            importer.isReadable = true;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.maxTextureSize = 1024;
+            importer.SaveAndReimport();
+            texture = AssetDatabase.LoadAssetAtPath<Texture2D>(imagePath);
+        }
+
+        var library = AssetDatabase.LoadAssetAtPath<XRReferenceImageLibrary>(libraryPath);
+        if (library == null)
+        {
+            System.IO.Directory.CreateDirectory("Assets/Resources");
+            library = ScriptableObject.CreateInstance<XRReferenceImageLibrary>();
+            AssetDatabase.CreateAsset(library, libraryPath);
+            library.Add();
+            library.SetName(0, "MAPAR Entrance Marker");
+            library.SetTexture(0, texture, true);
+            library.SetSpecifySize(0, true);
+            library.SetSize(0, new Vector2(0.25f, 0.30f));
+            EditorUtility.SetDirty(library);
+            AssetDatabase.SaveAssets();
+        }
     }
 }
 #endif

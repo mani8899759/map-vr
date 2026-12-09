@@ -12,7 +12,11 @@ This is the native Unity prototype for the revised ground-floor plan. It lives b
 
 ## Try it on an Android phone/tablet
 
-Connect an ARCore-supported device with USB debugging enabled. In **File → Build Profiles**, select Android, switch to Android if prompted, set the package identifier under **Player Settings → Identification**, then build and install. Grant camera permission when the app asks. On site, scan the ground slowly and tap the spot where the main entrance should be. The entrance is placed at the tap and the home extends in the direction the device is facing.
+Connect an ARCore-supported device with USB debugging enabled. In **File → Build Profiles**, select Android, switch to Android if prompted, set the package identifier under **Player Settings → Identification**, then build and install. Grant camera permission when the app asks. On site, scan the ground slowly and tap the main entrance spot, or use the marker below for automatic alignment.
+
+## Automatic entrance alignment marker
+
+Print `Assets/Art/MAPAR-Entrance-Marker.png` at **25 cm wide × 30 cm high** (100% / actual size). Place it flat on the ground at the planned main doorway with the arrow pointing into the house. Open the app and point the camera at the marker; ARCore or ARKit image tracking aligns the model to it. This is a project-specific image target: an unrelated QR code will not align the model. If the marker is unavailable, the app keeps the scan-and-tap placement method.
 
 ## Try it on iPhone/iPad
 
@@ -20,7 +24,7 @@ Select iOS in Build Profiles and build an Xcode project. Completing/signing the 
 
 ## Current prototype scope
 
-- AR Foundation plane scanning and tap-to-place placement.
+- AR Foundation plane scanning and tap-to-place placement, plus optional tracked entrance-marker alignment.
 - Procedural 3D shell, room partitions, cut-out courtyard, key furniture, stair, bathroom and utility elements from the revised plan.
 - Room name changes as the user walks between mapped areas; the ceiling toggle provides a cutaway view.
 - Plan source image is in `Assets/Art/revised-ground.jpg`.

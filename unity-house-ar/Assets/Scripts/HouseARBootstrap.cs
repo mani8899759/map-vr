@@ -9,11 +9,12 @@ using UnityEngine.InputSystem;
 public sealed class HouseARBootstrap : MonoBehaviour
 {
     ARRaycastManager raycasts;
+    ARTrackedImageManager trackedImages;
     Camera arCamera;
     Transform modelRoot;
     bool placed;
     bool showRoof;
-    string status = "Move the tablet slowly to scan the ground, then tap the entrance spot.";
+    string status = "Show the MAPAR entrance marker for automatic placement, or scan the floor and tap to place manually.";
     string room = "Ready to place the home";
     readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
 
@@ -35,6 +36,15 @@ public sealed class HouseARBootstrap : MonoBehaviour
         var origin = originObject.AddComponent<XROrigin>();
         raycasts = originObject.AddComponent<ARRaycastManager>();
         originObject.AddComponent<ARPlaneManager>();
+        trackedImages = originObject.AddComponent<ARTrackedImageManager>();
+        trackedImages.enabled = false;
+        var markerLibrary = Resources.Load<XRReferenceImageLibrary>("HouseEntranceImageLibrary");
+        if (markerLibrary != null)
+        {
+            trackedImages.referenceLibrary = markerLibrary;
+            trackedImages.enabled = true;
+            trackedImages.trackablesChanged.AddListener(OnTrackedImagesChanged);
+        }
         var cameraObject = new GameObject("AR Camera");
         cameraObject.tag = "MainCamera";
         cameraObject.transform.SetParent(originObject.transform, false);
@@ -122,6 +132,28 @@ public sealed class HouseARBootstrap : MonoBehaviour
         if (placed) UpdateRoomHint();
     }
 
+    void OnDestroy()
+    {
+        if (trackedImages != null) trackedImages.trackablesChanged.RemoveListener(OnTrackedImagesChanged);
+    }
+
+    void OnTrackedImagesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> changes)
+    {
+        foreach (var image in changes.added) TryAlignToEntranceMarker(image);
+        foreach (var image in changes.updated) TryAlignToEntranceMarker(image);
+    }
+
+    void TryAlignToEntranceMarker(ARTrackedImage image)
+    {
+        if (image.trackingState != TrackingState.Tracking || image.referenceImage.name != "MAPAR Entrance Marker") return;
+        // The marker is placed flat at the main doorway. Its printed arrow points into the house.
+        var forward = Vector3.ProjectOnPlane(image.transform.up, Vector3.up).normalized;
+        if (forward.sqrMagnitude < .01f) return;
+        modelRoot.SetPositionAndRotation(image.transform.position, Quaternion.LookRotation(forward, Vector3.up));
+        if (!placed) status = "Entrance marker found. The house is aligned; walk around to explore.";
+        placed = true;
+    }
+
     static bool TryGetPointerDown(out Vector2 position)
     {
 #if ENABLE_INPUT_SYSTEM
@@ -171,7 +203,7 @@ public sealed class HouseARBootstrap : MonoBehaviour
         GUI.color = Color.white;
         GUI.Label(new Rect(32,26,Screen.width-64,32),"MAPAR  ·  WALK THROUGH YOUR FUTURE HOME", HeaderStyle());
         GUI.Label(new Rect(32,60,Screen.width-64,44),placed?room:status,BodyStyle());
-        if (!placed) GUI.Label(new Rect(32,88,Screen.width-64,28),"Scan the floor, then tap where the main entrance should sit.",BodyStyle());
+        if (!placed) GUI.Label(new Rect(32,88,Screen.width-64,44),"For QR placement, put the printed MAPAR marker flat at the doorway with its arrow pointing inside. Or tap a scanned floor to place manually.",BodyStyle());
         else {
             if (GUI.Button(new Rect(32,100,160,42),showRoof?"Hide ceiling":"Show ceiling")) { showRoof=!showRoof; SetCeilings(showRoof); }
             if (GUI.Button(new Rect(202,100,155,42),"Reposition model")) { placed=false; modelRoot.gameObject.SetActive(false); status="Scan the ground again, then tap the entrance location."; }

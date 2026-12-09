@@ -2,6 +2,8 @@
 [Tt]emp/
 /.utmp/
 /Assets/XR/Temp/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
 [Oo]bj/
 [Bb]uild/
 [Bb]uilds/
