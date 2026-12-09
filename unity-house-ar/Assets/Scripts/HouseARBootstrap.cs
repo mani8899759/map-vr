@@ -25,6 +25,9 @@ public sealed class HouseARBootstrap : MonoBehaviour
     static readonly Color Glass = new Color(.48f, .72f, .82f, .38f);
     static readonly Color Green = new Color(.22f, .42f, .24f);
     const float S = .3048f; // plan feet to Unity metres
+    // The floor-plan coordinate origin is not the entrance. Shift the model so
+    // the middle of the doorway (x = 11.1 ft, z = 27 ft) lands on the AR anchor.
+    const float EntranceToPlanOriginX = 2.75f * S;
 
     void Awake() { BuildARSession(); BuildModel(); }
 
@@ -150,7 +153,8 @@ public sealed class HouseARBootstrap : MonoBehaviour
         var forward = Vector3.ProjectOnPlane(image.transform.up, Vector3.up).normalized;
         if (forward.sqrMagnitude < .01f) return;
         bool firstPlacement = !placed;
-        modelRoot.SetPositionAndRotation(image.transform.position, Quaternion.LookRotation(forward, Vector3.up));
+        var rotation = Quaternion.LookRotation(forward, Vector3.up);
+        modelRoot.SetPositionAndRotation(OffsetFromEntrance(image.transform.position, rotation), rotation);
         modelRoot.gameObject.SetActive(true);
         if (firstPlacement)
         {
@@ -186,11 +190,17 @@ public sealed class HouseARBootstrap : MonoBehaviour
         var forward = Vector3.ProjectOnPlane(arCamera.transform.forward, Vector3.up).normalized;
         if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
         // Origin is the main entrance; user faces into the home at placement time.
-        modelRoot.SetPositionAndRotation(pose.position, Quaternion.LookRotation(forward, Vector3.up));
+        var rotation = Quaternion.LookRotation(forward, Vector3.up);
+        modelRoot.SetPositionAndRotation(OffsetFromEntrance(pose.position, rotation), rotation);
         showRoof = false;
         SetCeilings(false);
         modelRoot.gameObject.SetActive(true); placed = true;
         status = "Home placed at your entrance. Walk around it; use the buttons to explore rooms.";
+    }
+
+    static Vector3 OffsetFromEntrance(Vector3 entrancePosition, Quaternion rotation)
+    {
+        return entrancePosition + rotation * new Vector3(EntranceToPlanOriginX, 0f, 0f);
     }
 
     void UpdateRoomHint()
