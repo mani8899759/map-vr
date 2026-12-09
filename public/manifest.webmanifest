@@ -1,0 +1,10 @@
+{
+  "name": "Site AR Viewer",
+  "short_name": "Site AR",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e0f12",
+  "theme_color": "#0e0f12",
+  "icons": []
+}
