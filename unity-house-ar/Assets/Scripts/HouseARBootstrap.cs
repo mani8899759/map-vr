@@ -149,8 +149,14 @@ public sealed class HouseARBootstrap : MonoBehaviour
         // The marker is placed flat at the main doorway. Its printed arrow points into the house.
         var forward = Vector3.ProjectOnPlane(image.transform.up, Vector3.up).normalized;
         if (forward.sqrMagnitude < .01f) return;
+        bool firstPlacement = !placed;
         modelRoot.SetPositionAndRotation(image.transform.position, Quaternion.LookRotation(forward, Vector3.up));
         modelRoot.gameObject.SetActive(true);
+        if (firstPlacement)
+        {
+            showRoof = false;
+            SetCeilings(false);
+        }
         if (!placed) status = "Entrance marker found. The house is aligned; walk around to explore.";
         placed = true;
     }
@@ -181,6 +187,8 @@ public sealed class HouseARBootstrap : MonoBehaviour
         if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
         // Origin is the main entrance; user faces into the home at placement time.
         modelRoot.SetPositionAndRotation(pose.position, Quaternion.LookRotation(forward, Vector3.up));
+        showRoof = false;
+        SetCeilings(false);
         modelRoot.gameObject.SetActive(true); placed = true;
         status = "Home placed at your entrance. Walk around it; use the buttons to explore rooms.";
     }
