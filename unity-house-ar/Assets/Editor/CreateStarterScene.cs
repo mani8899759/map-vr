@@ -38,7 +38,8 @@ static class CreateStarterScene
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.mapar.housear");
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.mapar.housear");
         PlayerSettings.iOS.cameraUsageDescription = "Camera access scans the ground and places the planned home in augmented reality.";
-        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
+        // The current Vulkan graphics API requires API 29 in ARCore's build validation.
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
     }
 }
 #endif
