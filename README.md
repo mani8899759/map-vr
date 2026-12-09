@@ -5,18 +5,18 @@ A mobile-first preview of the revised ground-floor plan. It turns the supplied d
 ## Project views
 
 - `/` — project overview and plan reference
-- `/site` — orbitable whole-home model, room viewpoints, and site-placement flow
+- `/site` — full-scale site placement, walk-through guidance, room views, and AR handoff
 - `/lens` — the original 360° room lens
 
 The ground-floor model is defined in `lib/plans/revisedGround.js`. Plan coordinates are in feet; `X` runs right across the drawing and `Z` runs down it. The drawing's compass marks North to the left and East toward the top. The main entrance is the AR placement anchor.
 
 ## AR behavior
 
-- Browsers that support WebXR `immersive-ar` use plane hit testing. The visitor scans for ground, places the model at the future main-door position, and rotates it to align the plan compass with the site.
-- iPhone and iPad use an exported USDZ model and Apple's AR Quick Look. Quick Look places the model on a surface; the visitor aligns the entrance and orientation on site.
+- Browsers that support WebXR `immersive-ar` use plane hit testing. The visitor starts at the planned entrance, places the model on the site, and then physically walks through the tracked layout. Room and furniture guidance follows the visitor; nearby doors can be opened from the walkthrough panel.
+- iPhone and iPad open an exported, metre-scaled USDZ model in Apple's AR Quick Look. Quick Look owns the AR view, so the in-page room and door controls are unavailable there; the model's doors are exported open so the visitor can move around and look through the planned rooms.
 - Other browsers can export the USDZ file and use the interactive 3D viewer.
 
-AR placement is not automatic survey registration. The plan image supplies the layout and marked dimensions, but a visitor still has to align the entrance and compass with the real plot. This preview is a visual interpretation of the drawing, not a construction or survey model.
+AR placement is not automatic survey registration. The visitor must line the entrance and plan compass up with the actual plot. WebXR walk tracking and Quick Look object tracking keep the placed model in view as the tablet moves, but neither measures or corrects the plan against the land. This is a visual interpretation of the drawing, not a construction or survey model.
 
 ## Run locally
 

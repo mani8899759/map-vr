@@ -4,7 +4,7 @@ import { PLAN } from "../lib/plans/revisedGround";
 const highlights = [
   ["01", "Place the entrance", "Align the main door to the real site, then set the plan direction."],
   ["02", "Walk the rooms", "Move from the foyer into the hall, bedroom, work space and washroom."],
-  ["03", "See the whole home", "Orbit the model or open an AR view on a compatible device."],
+  ["03", "Walk the real layout", "Move around the full-scale house and look into each room."],
 ];
 
 export default function Home() {
@@ -24,10 +24,10 @@ export default function Home() {
           <p className="eyebrow"><span className="eyebrow-line" /> A HOME BEFORE IT EXISTS</p>
           <h1>Walk the plan.<br /><em>See the place.</em></h1>
           <p className="hero-intro">
-            Explore the revised ground floor as a 3D home, then place the entrance on your site and see the design at full scale.
+            Place the main entrance on the real plot, then walk through the full-scale home and see where the rooms and furniture will be.
           </p>
           <div className="hero-actions">
-            <Link href="/site" className="launch-button">Explore the project <span aria-hidden="true">→</span></Link>
+            <Link href="/site" className="launch-button">Start the walk-through <span aria-hidden="true">→</span></Link>
             <span className="secure-note"><span aria-hidden="true">⌖</span> Designed for phone &amp; iPad</span>
           </div>
           <div className="hero-meta">
