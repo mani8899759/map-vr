@@ -1,22 +1,71 @@
 import Link from "next/link";
+import { PLAN } from "../lib/plans/revisedGround";
+
+const highlights = [
+  ["01", "Place the entrance", "Align the main door to the real site, then set the plan direction."],
+  ["02", "Walk the rooms", "Move from the foyer into the hall, bedroom, work space and washroom."],
+  ["03", "See the whole home", "Orbit the model or open an AR view on a compatible device."],
+];
 
 export default function Home() {
   return (
-    <main className="home">
-      <div className="home-card">
-        <p className="eyebrow">Site AR Viewer · Prototype</p>
-        <h1>See the finished room over the real site.</h1>
-        <ol>
-          <li>Stand at the render&apos;s standing spot in the room.</li>
-          <li>Tap <b>Start</b> and allow camera + motion.</li>
-          <li>Face the reference wall and tap <b>Lock</b>.</li>
-          <li>Slide between <b>Now</b> and <b>Finished</b>.</li>
-        </ol>
-        <Link className="btn primary big" href="/lens">Open Room Lens</Link>
-        <p className="muted">
-          Uses a demo room by default. Load your own 360° render (2:1 equirectangular JPG) inside the lens.
-        </p>
-      </div>
+    <main className="landing">
+      <header className="landing-nav">
+        <Link href="/" className="brand-lockup" aria-label="Map AR home">
+          <span className="brand-mark">M</span>
+          <span>MAP<span className="brand-light">/</span>AR</span>
+        </Link>
+        <span className="nav-project"><span className="status-dot" /> REVISED GROUND FLOOR</span>
+        <Link href="/site" className="nav-action">Open project <span aria-hidden="true">↗</span></Link>
+      </header>
+
+      <section className="landing-hero">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="eyebrow-line" /> A HOME BEFORE IT EXISTS</p>
+          <h1>Walk the plan.<br /><em>See the place.</em></h1>
+          <p className="hero-intro">
+            Explore the revised ground floor as a 3D home, then place the entrance on your site and see the design at full scale.
+          </p>
+          <div className="hero-actions">
+            <Link href="/site" className="launch-button">Explore the project <span aria-hidden="true">→</span></Link>
+            <span className="secure-note"><span aria-hidden="true">⌖</span> Designed for phone &amp; iPad</span>
+          </div>
+          <div className="hero-meta">
+            <div><span className="meta-value">01</span><span className="meta-label">GROUND FLOOR</span></div>
+            <div><span className="meta-value">34 × 41</span><span className="meta-label">PLOT · FEET</span></div>
+            <div><span className="meta-value">10 ft</span><span className="meta-label">CEILING HEIGHT</span></div>
+          </div>
+        </div>
+
+        <div className="plan-feature">
+          <div className="plan-feature-top"><span>PROJECT DRAWING</span><span>GF · REVISION 02</span></div>
+          <div className="plan-image-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={PLAN.map} alt="Revised ground-floor plan showing the hall, work space, bedroom, washroom, utility and garden" />
+            <span className="plan-pin entrance-pin"><span /> MAIN ENTRANCE</span>
+            <span className="plan-pin bedroom-pin"><span /> BEDROOM</span>
+          </div>
+          <div className="plan-feature-bottom"><span>ORIENTATION</span><span className="orientation-value">NORTH ← &nbsp;·&nbsp; EAST ↑</span></div>
+        </div>
+      </section>
+
+      <section className="steps-section" aria-labelledby="steps-title">
+        <div className="steps-heading">
+          <p className="eyebrow">FROM DRAWING TO PLACE</p>
+          <h2 id="steps-title">An idea you can step into.</h2>
+        </div>
+        <div className="steps-grid">
+          {highlights.map(([number, title, detail]) => (
+            <article className="step-item" key={number}>
+              <span className="step-number">{number}</span>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <footer className="landing-footer"><span>MAP/AR · CONCEPT PREVIEW</span><span>BASED ON THE SUPPLIED REVISED FLOOR PLAN</span></footer>
     </main>
   );
 }

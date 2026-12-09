@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Site AR Viewer",
-  description: "See the finished room over the real site.",
+  title: "MAP/AR · Revised Ground Floor",
+  description: "Walk the revised ground-floor plan in 3D and preview it at the site in AR.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Site AR", statusBarStyle: "black-translucent" },
 };

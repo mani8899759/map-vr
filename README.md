@@ -1,18 +1,22 @@
-# Site AR Viewer
+# MAP/AR · Revised Ground Floor
 
-Private web app to show the finished design of each room over the live camera at a construction site.
-Works in the browser on iPad, Android and iPhone (needs HTTPS for camera and motion).
+A mobile-first preview of the revised ground-floor plan. It turns the supplied drawing into a dimensioned 3D interpretation and lets visitors inspect the whole home or selected rooms.
 
-## Phase 1 – Room Lens prototype (this version)
+## Project views
 
-- `/lens`: live back camera with the finished design layered on top
-- Gyroscope tracking: the design turns with the tablet (with jitter smoothing)
-- **Lock**: face the reference wall and lock the design onto it; **⟲/⟳** and drag to fine-tune
-- **Now ↔ Finished** slider (transparency) and **Split** view (drag the divider)
-- **Zoom** slider to match the camera's field of view
-- **Design ▾**: load your own 360° render (2:1 equirectangular JPG, up to the GPU limit, e.g. 8K) or use the demo living room
-- Demo room is a detailed PBR scene baked once into a 2K-per-face 360° cube, so it stays smooth on phones
-- No motion sensor (desktop): drag to look around
+- `/` — project overview and plan reference
+- `/site` — orbitable whole-home model, room viewpoints, and site-placement flow
+- `/lens` — the original 360° room lens
+
+The ground-floor model is defined in `lib/plans/revisedGround.js`. Plan coordinates are in feet; `X` runs right across the drawing and `Z` runs down it. The drawing's compass marks North to the left and East toward the top. The main entrance is the AR placement anchor.
+
+## AR behavior
+
+- Browsers that support WebXR `immersive-ar` use plane hit testing. The visitor scans for ground, places the model at the future main-door position, and rotates it to align the plan compass with the site.
+- iPhone and iPad use an exported USDZ model and Apple's AR Quick Look. Quick Look places the model on a surface; the visitor aligns the entrance and orientation on site.
+- Other browsers can export the USDZ file and use the interactive 3D viewer.
+
+AR placement is not automatic survey registration. The plan image supplies the layout and marked dimensions, but a visitor still has to align the entrance and compass with the real plot. This preview is a visual interpretation of the drawing, not a construction or survey model.
 
 ## Run locally
 
@@ -21,17 +25,4 @@ npm install
 npm run dev
 ```
 
-Camera and motion sensors only work over HTTPS (or localhost), so test on a phone or tablet via the Vercel deployment.
-
-## Next phases
-
-2. Dashboard: login, projects → floors → rooms → spots, uploads (Supabase)
-3. QR stickers per standing spot + in-app scanning
-4. Full site flow, offline caching
-5. Share page, branding
-
-## Ground floor plan (revised)
-
-`lib/plans/revisedGround.js` models the revised ground floor (walls, doors, windows, furniture) in feet from the drawing.
-In the lens: **Design ▾ → Ground floor plan** or **Rooms** → tap the room you're standing in (numbered spots on the plan).
-The house is built in 3D once and each room's 360° view is baked from its standing spot (`lib/houseBake.js`).
+Camera and motion permissions require HTTPS or `localhost`. For site placement, use a compatible AR browser or Safari on an iPhone/iPad.
