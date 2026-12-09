@@ -14,6 +14,9 @@ public sealed class HouseARBootstrap : MonoBehaviour
     Transform modelRoot;
     bool placed;
     bool showRoof;
+    bool hasAnchorTarget;
+    Vector3 anchorTargetPosition;
+    Quaternion anchorTargetRotation;
     string status = "Open the MAPAR QR with your phone camera. When the app opens, aim its AR camera at this same marker.";
     string room = "Ready to place the home";
     readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
@@ -179,6 +182,15 @@ public sealed class HouseARBootstrap : MonoBehaviour
 
     void Update()
     {
+        // Keep the building steady when the image tracker reports small pose
+        // changes, while leaving the AR camera itself fully responsive.
+        if (placed && hasAnchorTarget && modelRoot != null)
+        {
+            float blend = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
+            modelRoot.position = Vector3.Lerp(modelRoot.position, anchorTargetPosition, blend);
+            modelRoot.rotation = Quaternion.Slerp(modelRoot.rotation, anchorTargetRotation, blend);
+        }
+
         if (!placed && TryGetPointerDown(out var screenPosition)) TryPlace(screenPosition);
         if (placed) UpdateRoomHint();
     }
@@ -224,7 +236,10 @@ public sealed class HouseARBootstrap : MonoBehaviour
         if (forward.sqrMagnitude < .01f) return;
         bool firstPlacement = !placed;
         var rotation = Quaternion.LookRotation(forward, Vector3.up);
-        modelRoot.SetPositionAndRotation(OffsetFromEntrance(image.transform.position, rotation), rotation);
+        anchorTargetPosition = OffsetFromEntrance(image.transform.position, rotation);
+        anchorTargetRotation = rotation;
+        hasAnchorTarget = true;
+        if (firstPlacement) modelRoot.SetPositionAndRotation(anchorTargetPosition, anchorTargetRotation);
         modelRoot.gameObject.SetActive(true);
         if (firstPlacement)
         {
@@ -261,7 +276,10 @@ public sealed class HouseARBootstrap : MonoBehaviour
         if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
         // Origin is the main entrance; user faces into the home at placement time.
         var rotation = Quaternion.LookRotation(forward, Vector3.up);
-        modelRoot.SetPositionAndRotation(OffsetFromEntrance(pose.position, rotation), rotation);
+        anchorTargetPosition = OffsetFromEntrance(pose.position, rotation);
+        anchorTargetRotation = rotation;
+        hasAnchorTarget = true;
+        modelRoot.SetPositionAndRotation(anchorTargetPosition, anchorTargetRotation);
         showRoof = false;
         SetCeilings(false);
         modelRoot.gameObject.SetActive(true); placed = true;
@@ -295,7 +313,7 @@ public sealed class HouseARBootstrap : MonoBehaviour
         if (!placed) GUI.Label(new Rect(32,88,Screen.width-64,44),"Scan the printed QR with your phone camera to open MAPAR. Then keep this same marker in the AR camera view; the house will align automatically.",BodyStyle());
         else {
             if (GUI.Button(new Rect(32,100,160,42),showRoof?"Hide ceiling":"Show ceiling")) { showRoof=!showRoof; SetCeilings(showRoof); }
-            if (GUI.Button(new Rect(202,100,155,42),"Reposition model")) { placed=false; modelRoot.gameObject.SetActive(false); status="Scan the ground again, then tap the entrance location."; }
+            if (GUI.Button(new Rect(202,100,155,42),"Reposition model")) { placed=false; hasAnchorTarget=false; modelRoot.gameObject.SetActive(false); status="Scan the ground again, then tap the entrance location."; }
         }
     }
     GUIStyle HeaderStyle() { return new GUIStyle(GUI.skin.label){fontSize=Mathf.Clamp(Screen.width/48,15,26),fontStyle=FontStyle.Bold,normal={textColor=Color.white}}; }
